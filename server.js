@@ -1,6 +1,10 @@
 // TestZen - AI-Powered Online Examination & Proctoring. Run: npm install && npm start  (set ADMIN_PASS to change the admin password)
 const express=require('express'),fs=require('fs'),https=require('https'),path=require('path'),os=require('os'),crypto=require('crypto'),{spawn}=require('child_process'),mammoth=require('mammoth'),initSqlJs=require('sql.js'),mingo=require('mingo'),vm=require('vm'),pdf=require('pdf-parse');
-const ADMIN_PASS=process.env.ADMIN_PASS||'admin123',PORT=process.env.PORT||3000,SPORT=+(process.env.HTTPS_PORT||3443),DB='data.json',WIN=process.platform==='win32';
+if(process.env.DATA_DIR){fs.mkdirSync(process.env.DATA_DIR,{recursive:true});process.chdir(process.env.DATA_DIR)}
+const pwFile=[path.join(process.cwd(),'admin-password.txt'),path.join(__dirname,'admin-password.txt')].find(f=>fs.existsSync(f));
+// admin-password.txt may hold just the password, or a line like  ADMIN_PASS="MyPassword"  (quotes optional)
+const readPw=f=>{try{for(let l of fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'').split(/\r?\n/)){l=l.trim();if(!l||l[0]==='#')continue;const m=l.match(/^(?:set\s+)?ADMIN_PASS\s*=\s*(.*)$/i);if(m)l=m[1].trim();if(l.length>1&&/^(["']).*\1$/.test(l))l=l.slice(1,-1);return l}}catch(e){}return ''};
+const ADMIN_PASS=process.env.ADMIN_PASS||(pwFile?readPw(pwFile):'')||'admin123',PORT=process.env.PORT||3000,SPORT=+(process.env.HTTPS_PORT||3443),DB='data.json',WIN=process.platform==='win32';
 fs.mkdirSync('photos',{recursive:true});
 const db=fs.existsSync(DB)?JSON.parse(fs.readFileSync(DB)):{exams:[],subs:[]};db.faculty=db.faculty||[];db.settings=db.settings||{access:(process.env.ACCESS==='public'?'public':'local'),publicUrl:''};
 const save=()=>fs.writeFileSync(DB,JSON.stringify(db));
@@ -28,7 +32,7 @@ app.get('/faculty',(q,r)=>sendGz(q,r,path.join(__dirname,'public','admin.html'))
 app.get('/launcher',(q,r)=>sendGz(q,r,path.join(__dirname,'public','launcher.html')));
 app.get('/warm',(q,r)=>sendGz(q,r,path.join(__dirname,'public','warm.html')));
 app.use((q,r,n)=>{if(q.method!=='GET')return n();let p;try{p=decodeURIComponent(q.path)}catch(e){return n()}if(p==='/')p='/index.html';if(!/\.(html|js|css|json|txt|csv)$/.test(p))return n();const root=path.join(__dirname,'public'),f=path.join(root,p);if(!f.startsWith(root+path.sep)||!fs.existsSync(f))return n();sendGz(q,r,f)});
-app.use(express.static('public'));app.use('/photos',express.static('photos'));
+app.use(express.static(path.join(__dirname,'public')));app.use('/photos',express.static('photos'));
 const auth=(q,r,n)=>{const u=tokens.get(q.headers['x-token']);if(!u)return r.status(401).json({error:'login'});q.user=u;n()};
 const adminOnly=(q,r,n)=>q.user.role==='admin'?n():r.status(403).json({error:'Admin only'});
 const mine=(q,e)=>e&&(q.user.role==='admin'||e.owner===q.user.id);
@@ -94,12 +98,17 @@ async function run(lang,code,input){const l=L[lang];if(!l)return{out:'Unsupporte
  try{if(l.pre){const r=await sh(l.pre[0],l.pre.slice(1),d);if(r.code)return r}
   return await sh(l.run[0]==='BIN'?path.join(d,'a.exe'):l.run[0],l.run[1],d,input)}finally{fs.rmSync(d,{recursive:true,force:true})}}
 
+const LF=new Map(),cip=q=>String(q.headers['cf-connecting-ip']||String(q.headers['x-forwarded-for']||'').split(',').pop().trim()||(q.socket&&q.socket.remoteAddress)||'');
+const lockedOut=q=>{const o=LF.get(cip(q));return !!o&&o.n>=8&&Date.now()-o.t<600000};
+const failLogin=q=>{const k=cip(q),o=LF.get(k),n=Date.now();LF.set(k,o&&n-o.t<600000?{n:o.n+1,t:o.t}:{n:1,t:n})};
+const adminRemote=()=>!!(process.env.ADMIN_REMOTE||db.settings.adminRemote);
 app.post('/api/login',(q,r)=>{const{role,username,password}=q.body||{};
+ if(lockedOut(q))return r.status(429).json({error:'Too many wrong attempts. Please wait 10 minutes and try again.'});
  if(role==='faculty'){const f=db.faculty.find(x=>x.username.toLowerCase()===String(username||'').trim().toLowerCase());
-  if(!f||f.disabled||hp(password||'',f.salt)!==f.hash)return r.status(401).json({error:'Wrong username or password (or account disabled)'});
-  const t=crypto.randomUUID();tokens.set(t,{role:'faculty',id:f.id,name:f.name});return r.json({token:t,role:'faculty',name:f.name})}
- if(!isLocal(q)&&!process.env.ADMIN_REMOTE)return r.status(403).json({error:'Admin login is allowed only from the college network / the server PC'});
- if(password!==ADMIN_PASS)return r.status(401).json({error:'Wrong password'});const t=crypto.randomUUID();tokens.set(t,{role:'admin',id:'admin',name:'Admin'});r.json({token:t,role:'admin',name:'Admin'})});
+  if(!f||f.disabled||hp(password||'',f.salt)!==f.hash){failLogin(q);return r.status(401).json({error:'Wrong username or password (or account disabled)'})}
+  LF.delete(cip(q));const t=crypto.randomUUID();tokens.set(t,{role:'faculty',id:f.id,name:f.name});return r.json({token:t,role:'faculty',name:f.name})}
+ if(!isLocal(q)&&!adminRemote())return r.status(403).json({error:'Admin login is allowed only from the college network / the server PC (the admin can switch on internet admin login in the dashboard)'});
+ if(password!==ADMIN_PASS){failLogin(q);return r.status(401).json({error:'Wrong password'})}LF.delete(cip(q));const t=crypto.randomUUID();tokens.set(t,{role:'admin',id:'admin',name:'Admin'});r.json({token:t,role:'admin',name:'Admin'})});
 // ---- faculty accounts (admin only) ----
 app.get('/api/faculty',auth,adminOnly,(q,r)=>r.json(db.faculty.map(f=>({id:f.id,name:f.name,department:f.department||'',username:f.username,disabled:!!f.disabled,exams:db.exams.filter(e=>e.owner===f.id).length}))));
 app.post('/api/faculty',auth,adminOnly,(q,r)=>{const dept=String(q.body.department||'').trim().slice(0,60),name=String(q.body.name||'').trim(),un=String(q.body.username||'').trim(),pw=String(q.body.password||'');
@@ -264,7 +273,7 @@ app.get('/cdn/:host/*',async(q,r)=>{const h=q.params.host;if(!CDNH.includes(h))r
   r.set({'Content-Type':meta.type,'Cache-Control':'public, max-age=31536000, immutable'});r.sendFile(path.resolve(fp))}catch(e){r.status(502).send('AI files are not cached yet and this PC has no internet: '+e.message)}});
 app.get('/api/system',async(q,r)=>{if((q.query||{}).refresh)await checkLangs();r.json({ready:READY,win:WIN})});
 app.get('/api/launcher',(q,r)=>{const l=lanIps().filter(x=>!x.bad).map(x=>x.address);let n=0;try{n=fs.readdirSync('vendor-cache').filter(f=>!f.endsWith('.json')).length}catch(e){}
- r.json({access:db.settings.access,publicUrl:db.settings.publicUrl||'',port:PORT,httpsPort:HTTPS?SPORT:0,ips:l,ready:READY,aiFiles:n,local:isLocal(q),win:WIN})});
+ r.json({access:db.settings.access,adminRemote:adminRemote(),strongPw:!(ADMIN_PASS==='admin123'||ADMIN_PASS.length<8),publicUrl:db.settings.publicUrl||'',port:PORT,httpsPort:HTTPS?SPORT:0,ips:l,ready:READY,aiFiles:n,local:isLocal(q),win:WIN})});
 // ready-made launchers with this server's address already inside (just hand the file to faculty / students)
 app.get('/dl/:name',(q,r)=>{const name=q.params.name;if(!/^TestZen-(Student|Faculty)\.(bat|command)$/.test(name))return r.status(404).end();let o;
  if(q.query.to==='public'){o=db.settings.publicUrl;if(!o)return r.status(400).send('Set the Public link in the admin dashboard first')}
@@ -321,8 +330,9 @@ setInterval(()=>{const now=Date.now();db.subs.filter(s=>!s.done&&!s.paused&&now>
 function lanIps(){const out=[];for(const[name,list]of Object.entries(os.networkInterfaces()))for(const a of list||[]){if(a.family!=='IPv4'||a.internal)continue;
  const bad=/virtualbox|vmware|vethernet|vbox|docker|wsl|loopback|hyper-v/i.test(name)||/^192\.168\.56\./.test(a.address)||/^169\.254\./.test(a.address);out.push({name,address:a.address,bad})}
  return out.sort((x,y)=>x.bad-y.bad)}
-app.post('/api/access',auth,adminOnly,(q,r)=>{const b=q.body||{};db.settings.access=b.access==='public'?'public':'local';let u=String(b.publicUrl||'').trim().replace(/\/+$/,'');if(u&&!/^https?:\/\/[^\s]+$/i.test(u))return r.json({error:'Public link must start with https://'});db.settings.publicUrl=u;save();r.json({ok:1,access:db.settings.access,publicUrl:u})});
-app.get('/api/info',(q,r)=>{const l=lanIps();r.json({access:db.settings.access,publicUrl:db.settings.publicUrl||'',port:PORT,httpsPort:HTTPS?SPORT:0,ips:l.filter(x=>!x.bad).map(x=>x.address),other:l.filter(x=>x.bad).map(x=>x.address)})});
+app.post('/api/access',auth,adminOnly,(q,r)=>{const b=q.body||{};db.settings.access=b.access==='public'?'public':'local';let u=String(b.publicUrl||'').trim().replace(/\/+$/,'');if(u&&!/^https?:\/\/[^\s]+$/i.test(u))return r.json({error:'Public link must start with https://'});const ar=!!b.adminRemote;if(ar&&!process.env.ADMIN_REMOTE&&(ADMIN_PASS==='admin123'||ADMIN_PASS.length<8))return r.json({error:'Before allowing admin login from the internet, set a strong admin password (at least 8 characters): create a file named admin-password.txt next to server.js containing only the password, then restart TestZen.'});
+ db.settings.adminRemote=ar;db.settings.publicUrl=u;save();r.json({ok:1,access:db.settings.access,publicUrl:u,adminRemote:ar})});
+app.get('/api/info',(q,r)=>{const l=lanIps();r.json({access:db.settings.access,adminRemote:adminRemote(),strongPw:!(ADMIN_PASS==='admin123'||ADMIN_PASS.length<8),publicUrl:db.settings.publicUrl||'',port:PORT,httpsPort:HTTPS?SPORT:0,ips:l.filter(x=>!x.bad).map(x=>x.address),other:l.filter(x=>x.bad).map(x=>x.address)})});
 async function makeCert(ips){const kf='cert/key.pem',cf='cert/cert.pem',mf='cert/ips.json',key=JSON.stringify(ips.slice().sort());
  try{if(fs.existsSync(kf)&&fs.existsSync(cf)&&fs.readFileSync(mf,'utf8')===key)return{key:fs.readFileSync(kf),cert:fs.readFileSync(cf)}}catch(e){}
  let sp;try{sp=require('selfsigned')}catch(e){return null}

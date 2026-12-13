@@ -1,0 +1,6 @@
+node_modules
+cert
+photos
+vendor-cache
+data.json
+.git

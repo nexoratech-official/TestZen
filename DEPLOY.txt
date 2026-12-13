@@ -1,0 +1,27 @@
+TestZen - HOSTING GUIDE (admin login + creating faculty)
+
+WHY NOT "ON VERCEL ITSELF"?
+  Vercel only runs short serverless functions: no permanent server, no disk to keep exams/photos, no Python/Java/C compilers,
+  and live camera pictures are kept in server memory. TestZen needs a normal server, so it cannot run on Vercel unchanged.
+  (Making it Vercel-native would be a rewrite: database + file storage + an outside code-runner service.)
+
+OPTION A - Server on the college PC, Vercel as the front door  (free, what you have now)
+  1. Start TestZen: START-TestZen-Admin.bat. It opens the Launcher dashboard.
+  2. Create the file  admin-password.txt  (next to server.js) containing the password (8+ characters) - either just the password, or a line like  ADMIN_PASS="YourPassword"  . Restart TestZen.
+  3. Make the PC reachable from the internet: install Cloudflare's free "cloudflared", run START-public-tunnel.bat, copy the https://....trycloudflare.com address.
+  4. Admin dashboard (on the server PC) > "Who can open the exams?": choose Public, paste that address in "Public link",
+     tick "Allow Admin login from the internet", Save.
+  5. Edit vercel-gateway/config.js (CAMPUS_URL = the college address, PUBLIC_URL = the https address from step 3) and deploy the folder vercel-gateway to Vercel.
+  6. Open your Vercel link: Student buttons, plus "Admin login" and "Faculty login". Log in as admin there and create faculty with a department.
+  Notes: the PC must stay ON. The trycloudflare address changes every time you restart the tunnel (a free Cloudflare account can give a permanent name).
+         After 8 wrong passwords a visitor is blocked for 10 minutes.
+
+OPTION B - Real cloud server (always on, no PC needed)  (paid, small)
+  Use any host that runs Docker with a persistent disk: Render, Railway, Fly.io or a VPS.
+  1. Upload this project (with the Dockerfile) to GitHub and create a new "Web Service" from it (Docker).
+  2. Add a persistent disk mounted at  /data  (this keeps exams, results, faculty and photos).
+  3. Environment variables:   ADMIN_PASS = your strong admin password      (ACCESS=public, ADMIN_REMOTE=1 and DATA_DIR=/data are already set in the Dockerfile)
+  4. Open the address the host gives you (it is https, so phone cameras work): /admin.html for admin, /faculty for faculty, / for students.
+  5. Optional: put the Vercel gateway in front by setting PUBLIC_URL in vercel-gateway/config.js to that address.
+  To move your existing exams, copy your data.json (and photos folder) into the /data disk before the first start.
+  (The Dockerfile was not tested on this computer - check the first deploy log if something fails.)

@@ -105,3 +105,11 @@ NEW (v5) - FACULTY DEPARTMENT AND MCQ SECTIONS
     - Students see the sections in the side panel; the section name is shown on every question.
     - Results and the answers CSV show marks per section.
     Exams without sections work exactly as before.
+
+NEW (v6) - HOSTING, ADMIN FROM THE INTERNET, LOGIN SAFETY
+  Read DEPLOY.txt (Option A: college PC + Vercel front door + tunnel; Option B: real cloud server with the included Dockerfile).
+  Admin dashboard > "Who can open the exams?" has a new switch: "Allow Admin login from the internet". It is refused until you set a strong
+  admin password: create admin-password.txt (next to server.js) containing the password (just the password, or a line like  ADMIN_PASS="YourPassword" ) and restart. (ADMIN_PASS as an environment variable also works.)
+  Too many wrong passwords (8) block that visitor for 10 minutes (admin and faculty logins).
+  The Vercel page now has "Admin login" and "Faculty login" buttons next to the student buttons.
+  Cloud settings: DATA_DIR keeps data/photos on a persistent disk; ACCESS=public and ADMIN_REMOTE=1 are set by the Dockerfile.
