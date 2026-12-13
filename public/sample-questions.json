@@ -1,0 +1,10 @@
+{"questions":[
+ {"text":"Which keyword declares a constant in JavaScript?","options":["var","let","const","static"],"answer":"C","marks":1},
+ {"type":"code","kind":"program","text":"Read two integers and print their sum.","marks":10,"grading":"all","langs":["python","cpp","c","java","ruby","javascript"],
+  "tests":[{"input":"2 3","output":"5"},{"input":"10 20","output":"30","hidden":true}]},
+ {"type":"code","kind":"sql","text":"Table students(id,name,marks). Show names of students with marks above 50.","marks":5,
+  "setup":"CREATE TABLE students(id INT,name TEXT,marks INT);INSERT INTO students VALUES(1,'Ravi',72),(2,'Anu',40),(3,'Mohit',91);","answer":"SELECT name FROM students WHERE marks>50"},
+ {"type":"code","kind":"mongodb","text":"Collection students {name, age}. Find students older than 18.","marks":5,
+  "setup":{"students":[{"name":"Ravi","age":20},{"name":"Anu","age":17}]},"answer":"db.students.find({age:{$gt:18}})"},
+ {"type":"code","kind":"web","text":"Create a page with an h1 heading and make it red using CSS.","marks":5,"required":["<h1","color:red"]}
+]}

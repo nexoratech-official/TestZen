@@ -1,0 +1,203 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>TestZen - Online Exam</title>
+<style>
+:root{--bg:#eef2ff;--card:#fff;--ink:#1e293b;--mut:#64748b;--pri:#4f46e5;--pri2:#7c3aed;--ok:#16a34a;--bad:#dc2626;--line:#e2e8f0}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:linear-gradient(135deg,#eef2ff,#f5f3ff);color:var(--ink);min-height:100vh;user-select:none;-webkit-user-select:none}
+textarea,input,select{font:inherit;padding:10px 12px;margin:5px 0;border:1px solid var(--line);border-radius:10px;background:#fff;user-select:text;-webkit-user-select:text;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 3px #4f46e533}
+button{padding:10px 18px;margin:3px;cursor:pointer;border:0;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-radius:10px;font-weight:600;font-size:14px;transition:.15s}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 16px #4f46e540}button:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+button.g{background:#e2e8f0;color:#334155}button.sub{background:linear-gradient(135deg,#16a34a,#15803d)}
+.card{background:var(--card);border-radius:16px;box-shadow:0 10px 30px #1e293b14;padding:22px}
+#reg{max-width:460px;margin:6vh auto;padding:0 14px}#reg input{width:100%}#reg h2{margin:0 0 4px;font-size:24px}.sub-t{color:var(--mut);font-size:14px;margin:0 0 14px}
+#cam{width:100%;border-radius:12px;background:#0f172a;margin-top:6px}.note{font-size:13px;color:var(--mut);line-height:1.5}
+#ex{max-width:1000px;margin:0 auto;padding:78px 14px 30px}
+#bar{position:fixed;top:0;left:0;right:0;z-index:5;background:#fff;box-shadow:0 2px 12px #1e293b1a;padding:10px 18px;display:flex;align-items:center;gap:14px}
+#bar .t{font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#warn{color:var(--bad);font-weight:600;font-size:13px}
+#clock{background:#1e293b;color:#fff;padding:6px 14px;border-radius:20px;font-variant-numeric:tabular-nums;font-weight:700}
+#prog{position:fixed;top:56px;left:0;height:3px;background:linear-gradient(90deg,var(--pri),var(--pri2));z-index:6;width:0;transition:.3s}
+#nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}#nav button{background:#fff;color:#334155;border:2px solid var(--line);min-width:40px;padding:7px 10px;margin:0}
+#nav button.ans{background:#dcfce7;border-color:#86efac;color:#166534}#nav button.cur{background:var(--pri);border-color:var(--pri);color:#fff}
+.qh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.badge{background:#eef2ff;color:var(--pri);padding:4px 12px;border-radius:20px;font-size:13px;font-weight:700}
+pre{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);padding:12px;border-radius:10px;font-family:ui-monospace,Consolas,monospace;font-size:13.5px}
+#qt{font-family:inherit;font-size:16px;background:none;border:0;padding:0}
+.o{display:flex;gap:10px;align-items:center;padding:12px 14px;border:2px solid var(--line);margin:8px 0;border-radius:12px;cursor:pointer;background:#fff;transition:.15s}.o:hover{border-color:#a5b4fc}.o.sel{border-color:var(--pri);background:#eef2ff}
+.o b{width:26px;height:26px;border-radius:50%;background:#e2e8f0;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}.o.sel b{background:var(--pri);color:#fff}
+#code{width:100%;height:280px;font-family:ui-monospace,Consolas,monospace;font-size:14px;tab-size:4;background:#0f172a;color:#e2e8f0;border-radius:12px}
+#inp{width:100%}iframe{width:100%;height:240px;border:1px solid var(--line);border-radius:10px;background:#fff}
+#foot{display:flex;justify-content:space-between;margin-top:16px}
+#fs,#resume{position:fixed;inset:0;background:#fff;z-index:30;text-align:center;padding-top:22vh}
+#end{max-width:480px;margin:18vh auto;text-align:center}#end .big{font-size:56px}
+#offb{position:fixed;left:0;right:0;top:0;z-index:95;background:#b45309;color:#fff;text-align:center;padding:7px 12px;font-size:13px;font-weight:600}#offb[hidden]{display:none}#pz{position:fixed;inset:0;z-index:90;background:#0f172af5;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}#pz[hidden]{display:none}#pip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;position:fixed;top:64px;right:14px;z-index:20;width:168px;border-radius:12px;overflow:hidden;border:3px solid #22c55e;box-shadow:0 8px 24px #0004;background:#000}
+#pip video{width:100%;display:block}#pip.alert{border-color:var(--bad);animation:bl .6s 4}#pip span{position:absolute;left:6px;top:4px;font-size:11px;color:#fff;background:#0009;padding:1px 6px;border-radius:8px}
+#pip span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ef4444;margin-right:5px}
+#pip span.off:before{background:#22c55e}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}.bn{font-size:26px;font-weight:800;background:linear-gradient(135deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}.bt{font-size:12.5px;color:var(--mut);font-weight:600}
+.foot{text-align:center;color:var(--mut);font-size:12px;margin:16px 0 4px;line-height:1.6}.foot b{color:#4338ca}
+#nav button.mk{background:#fef3c7;border-color:#f59e0b;color:#92400e}#nav button.mk:after{content:"\2691";font-size:11px;margin-left:3px}#nav button.cur{background:var(--pri);border-color:var(--pri);color:#fff}
+.lg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin:-6px 0 12px;align-items:center}.lg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;border:2px solid var(--line)}
+button.mkb{background:#fff;color:#92400e;border:2px solid #f59e0b;padding:6px 12px;margin:0 8px 0 0;font-size:13px}button.mkb.on{background:#f59e0b;color:#fff}
+.qh>span{display:flex;align-items:center}
+#side{position:fixed;top:0;left:0;bottom:0;width:280px;max-width:82vw;background:#fff;z-index:40;box-shadow:8px 0 30px #0003;transform:translateX(-105%);transition:transform .25s;padding:72px 16px 16px;overflow:auto}#side.open{transform:none}
+#sbk{position:fixed;inset:0;background:#0006;z-index:39}#side h3{margin:0 0 4px}
+.sc{display:block;width:100%;text-align:left;background:#fff;color:#1e293b;border:2px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}.sc small{display:block;font-weight:500;color:var(--mut);margin-top:4px;font-size:12.5px}.sc.on{border-color:var(--pri);background:#eef2ff}
+#sbtn{padding:8px 12px;margin:0}
+#wm{position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}#wm[hidden],#mm[hidden]{display:none}#mm{position:fixed;inset:0;background:#000a;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}#svb{position:absolute;right:4px;bottom:4px;padding:2px 8px;font-size:12px;margin:0}
+.wbox{background:#fff;border-radius:18px;max-width:440px;width:100%;padding:26px;text-align:center;border-top:8px solid #f59e0b;box-shadow:0 20px 60px #0008}.wbox.fin,#wm.fin .wbox{border-top-color:#dc2626}.wbox .wi{font-size:46px}.wbox h2{margin:6px 0;color:#b91c1c}.wbox p{margin:8px 0;font-size:15px}.wbox .w2{color:#92400e;font-weight:600}#wm.fin .w2{color:#b91c1c}
+@keyframes bl{50%{box-shadow:0 0 0 8px #dc262655}}
+@media(max-width:640px){#pip{width:104px;top:62px}#bar .t{display:none}}
+</style>
+<div id=reg><div class=brand><svg width="46" height="46" viewBox="0 0 48 48"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lg)"/><path d="M14 15h20L14 33h20" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><div class=bn>TestZen</div><div class=bt>AI-Powered Online Examination &amp; Proctoring</div></div></div><div class=card><h2 id=title>Loading...</h2><p class=sub-t>Enter your details to begin</p>
+<div id=flds></div>
+<video id=cam autoplay muted playsinline></video><button class=g type=button id=rcb onclick=retryCam() style="margin:4px 0">Retry camera</button>
+<p class=note id=note>The camera stays on during the exam and faculty may watch it live. The exam opens in fullscreen. Copy/paste, tab switching, leaving fullscreen and objects such as a mobile phone are recorded, and faculty may watch your camera live during the exam. You can move between questions, but once you submit you cannot return.</p>
+<button style="width:100%;padding:13px" onclick=start()>Start Exam</button><p id=msg style="color:#b91c1c;margin:6px 0 0"></p></div><div class=foot><b>TestZen</b> &middot; Smarter Tests. Secure Exams. Better Results.</div></div>
+<div id=ex hidden><div id=bar><button class=g id=sbtn onclick=side() hidden title="Switch section">&#9776; Sections</button><span class=t><b style="color:var(--pri)">TestZen</b> &middot; <span id=tt></span></span><span id=warn></span><span id=clock></span><button class=sub onclick=ask()>Submit</button></div><div id=prog></div>
+<div id=sbk hidden onclick=side(0)></div><div id=side><h3>Sections</h3><p class=note>Pick a section to work on. This panel hides after you choose. Tap the <b>&#9776; Sections</b> button on top to switch any time.</p><div id=sl></div></div>
+<div id=offb hidden>&#9888; No connection &mdash; your answers are saved on this device and will sync automatically when the connection is back.</div>
+<div id=pz hidden><div><div style="font-size:56px">&#9208;</div><h2>Your exam is paused</h2><p style="font-size:17px;max-width:420px">Your faculty has paused your exam. Your time is stopped. Please wait &mdash; the exam continues automatically when faculty resumes it.</p></div></div>
+<div id=pip hidden title="Drag to move"><span>LIVE</span><video id=pv autoplay muted playsinline></video><button id=svb class=g onclick=mySave() title="Save a picture of my camera view for my faculty">&#128247;</button></div>
+<div id=nav></div><div class=lg><span><i style="background:#dcfce7;border-color:#86efac"></i>Answered</span><span><i style="background:#fef3c7;border-color:#f59e0b"></i>Marked for review (<b id=mc>0</b>)</span><span><i style="background:#fff"></i>Not answered</span></div><div class=card id=qa></div><div id=foot><button class=g id=bk onclick="go(CI-1)">&larr; Back</button><button id=nx onclick="go(CI+1)">Next &rarr;</button></div></div>
+<div id=wm hidden><div class=wbox><div class=wi>&#9888;&#65039;</div><h2 id=wt></h2><p id=wm1></p><p id=wm2 class=w2></p><button id=wok onclick="$('#wm').hidden=1">I understand</button></div></div>
+<div id=mm hidden><div class=wbox style="border-top-color:#4f46e5"><div class=wi>&#128172;</div><h2 style="color:#3730a3">Message from your faculty</h2><p id=mt style="font-size:17px;white-space:pre-wrap"></p><button onclick="$('#mm').hidden=1">OK</button></div></div>
+<div id=fs hidden><h2>Fullscreen required</h2><p>Leaving fullscreen was recorded.</p><button id=fsb>Return to exam</button></div>
+<div id=resume hidden><h2>Welcome back</h2><p>Your exam is still running. Your time keeps counting.</p><button id=rb>Continue exam</button></div>
+<div id=end class=card hidden><div class=big>&#9989;</div><h2>Exam submitted</h2><p>You cannot return to this exam. You may close this window.</p><div id=mk></div><div class=foot><b>TestZen</b> &middot; Smarter Tests. Secure Exams. Better Results.</div></div>
+<script>
+try{navigator.serviceWorker&&navigator.serviceWorker.register('/sw.js').catch(()=>{})}catch(e){}
+const id=location.pathname.split('/').pop(),$=s=>document.querySelector(s),KEY='exam_'+id,DONEKEY='done_'+id;let E,S,A={},V=0,done=0,stream,lastV=0,CI=0,END=0,ME={},model=null,prevF=null,CAM='required',FLD=[],FINAL=0,R={},REC=1,CAMREQ=1,LIVE=0,SEC=[],NAVSEC=-1,LAST={},SAVING=0,SAVEA=0,PZ=0,PZREM=0,OFFS=0,CURSEC=0,ONL=true,NF=0,SENT={},VQ=[],MS=+localStorage['ms_'+(location.pathname.split('/').pop())]||0;
+const ST={python:'# write your code\n',c:'#include <stdio.h>\nint main(){\n    return 0;\n}\n',cpp:'#include <iostream>\nusing namespace std;\nint main(){\n    return 0;\n}\n',javascript:'// use console.log() and read stdin if needed\n',ruby:'# write your code\n',java:'import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n    }\n}\n',sql:'-- write your query\nSELECT ',mongodb:'// example: db.students.find({ age: { $gt: 18 } })\n',html:'<!DOCTYPE html>\n<html><head><style>\n</style></head>\n<body>\n<script>\n<\/script>\n</body></html>',css:'/* write your CSS here - it is applied to the given HTML */\n',web:'<!DOCTYPE html>\n<html><head><style>\n</style></head>\n<body>\n<script>\n<\/script>\n</body></html>'};
+async function j(u,b){const r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});return r.json()}
+const now=()=>Date.now()+OFFS;
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function setNet(on){if(on===ONL)return;ONL=on;$('#offb').hidden=on}
+// answers: kept on this device at once; only CHANGED answers are sent to the server (less data); unsent ones are retried until the connection is back
+const patch=()=>{const p={};for(const k in A){const t=JSON.stringify(A[k]);if(SENT[k]!==t)p[k]=A[k]}return Object.keys(p).length?p:null};
+async function flush(){if(!S||done)return;const p=patch();if(!p)return;try{const r=await j('/api/save',{subId:S,patch:p});if(r&&r.ok){for(const k in p)SENT[k]=JSON.stringify(p[k])}setNet(true)}catch(e){NF++;if(NF>=1)setNet(false)}}
+const save=()=>{try{localStorage[KEY]=JSON.stringify({S,A,ME,V,R,SC:CURSEC})}catch(e){}clearTimeout(window._sv);if(S&&!done)window._sv=setTimeout(flush,2500)};
+function postV(t,at){return j('/api/violation',{subId:S,type:t,at}).catch(()=>{VQ.push({t,at});try{localStorage['vq_'+id]=JSON.stringify(VQ)}catch(e){}})}
+async function flushV(){if(!VQ.length||!S)return;const q=VQ.slice();try{for(const v of q){await j('/api/violation',{subId:S,type:v.t,at:v.at});VQ.shift()}localStorage['vq_'+id]=JSON.stringify(VQ)}catch(e){}}
+function pendingScreen(){finishedScreen('<div id=pend style="background:#fffbeb;border:1px solid #f59e0b;border-radius:12px;padding:14px;margin:12px 0"><b>&#9888; Waiting for the connection</b><br>Your answers are saved on this device and your exam will be submitted automatically the moment the connection returns. Keep this page open (or open the exam link again).</div>')}
+function fin(r,reason){try{localStorage[DONEKEY]=S||1;delete localStorage[KEY];delete localStorage['sub_'+id];delete localStorage['vq_'+id];delete localStorage['q_'+id]}catch(e){}stream&&stream.getTracks().forEach(t=>t.stop());document.exitFullscreen?.().catch(()=>{});$('#offb').hidden=1;
+ finishedScreen((reason?`<p style="color:#b91c1c"><b>Your exam was submitted automatically: ${reason}.</b></p>`:'')+(r&&r.total!=null?`<h3>Your marks: ${r.total} / ${r.max}</h3>`:''))}
+function retrySubmit(body){if(window._rs)return;window._rs=setInterval(async()=>{try{const r=await j('/api/submit',body);clearInterval(window._rs);window._rs=0;fin(r,body.reason)}catch(e){}},5000)}
+addEventListener('online',()=>{setNet(true);flush();flushV()});addEventListener('offline',()=>setNet(false));
+addEventListener('pagehide',()=>{try{const p=patch();if(p&&S&&!done)navigator.sendBeacon('/api/save',new Blob([JSON.stringify({subId:S,patch:p})],{type:'application/json'}))}catch(e){}});
+try{VQ=JSON.parse(localStorage['vq_'+id]||'[]')}catch(e){}
+function finishedScreen(m){done=1;$('#reg').hidden=1;$('#ex').hidden=1;$('#fs').hidden=1;$('#resume').hidden=1;$('#end').hidden=0;if(m)$('#mk').innerHTML=m}
+(async()=>{history.pushState(null,'',location.href);addEventListener('popstate',()=>history.pushState(null,'',location.href));
+ if(localStorage[DONEKEY]){const dk=localStorage[DONEKEY];if(dk.length<4)return finishedScreen();const r0=await j('/api/resume',{subId:dk}).catch(()=>({done:1}));if(!r0.exam)return finishedScreen();
+  delete localStorage[DONEKEY];localStorage[KEY]=JSON.stringify({S:dk,A:r0.draft||{},ME:{},V:r0.violations||0,R:{}})}
+ if(localStorage['sub_'+id]){let b=null;try{b=JSON.parse(localStorage['sub_'+id])}catch(x){}if(b){S=b.subId;A=b.answers||{};done=1;$('#offb').hidden=1;try{const r=await j('/api/submit',b);return fin(r,b.reason)}catch(x){pendingScreen();retrySubmit(b);return}}}
+ const e=await j('/api/exam/'+id).catch(()=>({offline:1}));let sv;try{sv=JSON.parse(localStorage[KEY]||'null')}catch(x){}
+ if(e.offline&&!(sv&&sv.S)){$('#reg').innerHTML='<div class=card><h2>Cannot connect</h2><p>Check your Wi-Fi / internet and reload this page.</p><button onclick=location.reload()>Retry</button></div>';return}
+ if(e.error){if(!(sv&&sv.S)){$('#reg').innerHTML='<div class=card><h2>'+e.error+'</h2></div>';return}}else{$('#title').textContent=e.title;CAM=e.camera||'required';CAMREQ=CAM=='required';buildFields(e)}
+ if(sv&&sv.S){let r;try{r=await j('/api/resume',{subId:sv.S})}catch(x){let c=null;try{c=JSON.parse(localStorage['q_'+id]||'null')}catch(y){}if(!(c&&c.E)){$('#reg').innerHTML='<div class=card><h2>Cannot connect</h2><p>Your answers are safe on this device. Check your connection and reload.</p><button onclick=location.reload()>Retry</button></div>';return}r={exam:c.E,endsAt:c.END,now:0,violations:sv.V,draft:null,offline:1};OFFS=c.OFFS||0;setNet(false)}
+  if(r.now)OFFS=r.now-Date.now();
+  if(r.done){localStorage[DONEKEY]=sv.S;return finishedScreen()}
+  if(r.exam){S=sv.S;CURSEC=Math.max(+sv.SC||0,+r.sec||0);A=Object.keys(sv.A||{}).length?sv.A:(r.draft||{});if(r.draft)for(const k in r.draft)SENT[k]=JSON.stringify(r.draft[k]);R=sv.R||{};CAM=r.exam.camera||'required';CAMREQ=CAM=='required';ME=r.line!==undefined?{name:r.name,roll:r.roll,line:r.line}:sv.ME||{};E=r.exam;END=r.endsAt;V=Math.max(r.violations||0,sv.V||0);try{localStorage['q_'+id]=JSON.stringify({E,END,OFFS})}catch(x){}$('#reg').hidden=1;$('#resume').hidden=0;
+   $('#rb').onclick=async()=>{await document.documentElement.requestFullscreen().catch(()=>{});if(CAM!='off')await cam();if(!stream&&CAMREQ){alert('Camera permission is required to continue. If this page is not https, open the https link from your faculty.');return}
+    $('#resume').hidden=1;openExam();viol('Page reloaded / reopened');};return}
+  delete localStorage[KEY]}
+ if(e.error){$('#reg').innerHTML='<div class=card><h2>'+e.error+'</h2></div>';return}
+ if(CAM=='off'){$('#cam').hidden=1;$('#rcb').hidden=1;$('#msg').textContent=''}else{await cam();if(stream){$('#cam').srcObject=stream;loadModel()}else $('#cam').hidden=1}})();
+function buildFields(e){FLD=e.fields||[];$('#flds').innerHTML=FLD.map(f=>`<input id="f_${f.key}" placeholder="${String(f.label).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" autocomplete=off>`).join('');const M=e.maxViolations;
+ const sv=e.save||{},svt=(sv.start||sv.alerts||sv.periodic)?'Pictures may be saved ('+[sv.start&&'when you start',sv.alerts&&'when the camera detects something',sv.periodic&&'at set times'].filter(Boolean).join(', ')+'). ':'No camera pictures are saved unless your faculty turns this on. ';
+ $('#note').textContent=(e.camera=='off'?'The camera is not used in this exam. ':e.camera=='required'?'Camera is compulsory: it stays on during the exam and faculty may watch it live. '+svt:'If your camera is on, faculty may watch it live. '+svt)+'The exam opens in full screen. Copy/paste, tab switching and leaving full screen give a warning popup'+(e.camera=='off'?'. ':'; a mobile phone seen by the camera also gives a warning. ')+(M>0?'After '+M+' warnings your exam is submitted automatically. ':'Warnings are recorded for the faculty to review. ')+'You can move between questions, but once you submit you cannot return. Faculty may send you live messages and warnings during the exam.'}
+async function cam(){stream=null;const m=$('#msg');try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error(window.isSecureContext?'camera not supported on this browser':'insecure');
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});m.textContent='';return 1}
+ catch(x){if(!window.isSecureContext)m.innerHTML='Camera is blocked because this page is not secure. Open the <b>https://</b> exam link and tap <b>Advanced &rarr; Proceed</b>, then tap Retry camera.'+(CAMREQ?'':' (Camera is optional for this exam - you can also start without it.)');
+  else m.textContent='Camera unavailable: '+x.message+(CAMREQ?'':' - camera is optional, you can start without it.');return 0}}
+async function retryCam(){if(await cam()){$('#cam').hidden=0;$('#cam').srcObject=stream;if(!model)loadModel()}}
+const _of=window.fetch;window.fetch=(u,o)=>{try{const t=typeof u==='string'?u:u.url,m=t.match(/^https:\/\/(storage\.googleapis\.com|tfhub\.dev|www\.kaggle\.com|storage\.cloud\.google\.com)\/(.*)$/);if(m)return _of('/cdn/'+m[1]+'/'+m[2],o)}catch(e){}return _of(u,o)};
+function loadModel(){const add=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)});
+ add('/cdn/cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0').then(()=>add('/cdn/cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3')).then(()=>cocoSsd.load({base:'lite_mobilenet_v2'})).then(m=>model=m).catch(()=>{model=null})}
+async function start(){const d={examId:id},vals={};for(const f of FLD){const v=$('#f_'+f.key).value.trim();if(!v)return $('#msg').textContent='Please fill: '+f.label;vals[f.key]=v}d.vals=vals;
+ if(!stream&&CAMREQ)return $('#msg').textContent='Camera permission is required (tap Retry camera)';
+ d.photo='';if(stream){const c=document.createElement('canvas');c.width=320;c.height=240;c.getContext('2d').drawImage($('#cam'),0,0,320,240);d.photo=c.toDataURL('image/jpeg',.7)}
+ await document.documentElement.requestFullscreen().catch(()=>{});
+ const r=await j('/api/start',d);if(r.error){$('#msg').textContent=r.error;document.exitFullscreen?.();return}
+ S=r.subId;E=r.exam;END=r.endsAt;CURSEC=r.sec||0;if(r.now)OFFS=r.now-Date.now();try{localStorage['q_'+id]=JSON.stringify({E,END,OFFS})}catch(x){}if(r.draft){A=r.draft;for(const k in r.draft)SENT[k]=JSON.stringify(r.draft[k])}ME={name:vals.name||'',roll:vals.roll||'',line:Object.values(vals).slice(0,3).join(' | ')};save();openExam(1)}
+function openExam(fresh){$('#reg').hidden=1;$('#ex').hidden=0;$('#tt').textContent=E.title;guard();clock();if(stream){$('#pv').srcObject=stream;$('#pip').hidden=0;watch();recUi()}pingLoop();
+ buildSec();NAVSEC=-1;go(SEC[CURSEC]?SEC[CURSEC].from:0);if(SEC.length>1){$('#sbtn').hidden=0;if(fresh)side(1)}}
+// ---- sections (quiz first, coding second) ----
+function buildSec(){SEC=[];E.questions.forEach((q,i)=>{const t=q.type=='mcq'?0:1,k=t?'c':'m:'+(q.section||'');let c=SEC[SEC.length-1];if(!c||c.k!=k){c={t,k,name:t?'Coding':(q.section||'Quiz'),icon:t?'&#128187;':'&#128221;',from:i,to:i};SEC.push(c)}c.to=i})}
+const secOf=i=>SEC.findIndex(c=>i>=c.from&&i<=c.to);
+function side(x){const o=x===undefined?!$('#side').classList.contains('open'):!!x;$('#side').classList.toggle('open',o);$('#sbk').hidden=!o}
+function pick(k){side(0);go(LAST[k]!==undefined?LAST[k]:SEC[k].from)}
+function paintSide(){if(SEC.length<2)return;const cs=secOf(CI),lk=E.sectionMode=='locked';$('#sl').innerHTML=SEC.map((c,k)=>{let a=0,m=0;for(let i=c.from;i<=c.to;i++){if(answered(i))a++;if(R[i])m++}const dis=lk&&(k<CURSEC||k>CURSEC+1);
+ return `<button class="sc ${k==cs?'on':''}" ${dis?'disabled':''} onclick=pick(${k})>${c.icon} Section ${k+1} &middot; ${esc(c.name)}${lk&&k<CURSEC?' &#128274;':''}<small>${a}/${c.to-c.from+1} answered${m?' &middot; '+m+' marked':''}${lk&&k<CURSEC?' &middot; finished':''}${lk&&k>CURSEC+1?' &middot; opens after the previous section':''}</small></button>`}).join('')}
+function viol(t){if(done||!S||FINAL||PZ||Date.now()-lastV<1500)return;lastV=Date.now();V++;postV(t,now());save();const M=E.maxViolations,fin=M>0&&V>=M;
+ $('#warn').textContent=M>0?`Warning ${V}/${M}`:`Warning ${V}`;warnPop(t,fin);if(fin){FINAL=1;setTimeout(()=>submit('warning limit ('+M+') reached'),2500)}}
+const WM={'Tab switched':'You switched to another tab or window.','Window lost focus':'You left the exam window.','Exited fullscreen':'You exited full screen.','Screenshot key pressed':'The screenshot key was pressed.','Page reloaded / reopened':'The exam page was reloaded or reopened.','Mobile phone detected':'The camera detected a MOBILE PHONE. Remove it from your desk and from the camera view immediately.'};
+function warnPop(t,fin){const M=E.maxViolations,left=M>0?M-V:0;$('#wt').textContent=M>0?`Warning ${V} of ${M}`:`Warning ${V}`;$('#wm1').textContent=WM[t]||t;
+ $('#wm2').textContent=fin?'You have reached the warning limit. Your exam is being submitted automatically.':M>0?(left==1?'This is your LAST warning. The next violation will submit your exam automatically.':left+' warnings left before your exam is submitted automatically.'):'This has been recorded and the faculty will review it.';
+ $('#wm').classList.toggle('fin',!!fin);$('#wok').hidden=!!fin;$('#wm').hidden=0}
+function guard(){if(window._g)return;window._g=1;['copy','cut','paste','contextmenu','dragstart','drop'].forEach(e=>document.addEventListener(e,x=>x.preventDefault()));
+ document.addEventListener('keydown',x=>{const k=x.key.toLowerCase();if(x.key=='F12'||x.key=='PrintScreen'||((x.ctrlKey||x.metaKey)&&'cvxuspa'.includes(k)&&k.length==1)||(x.ctrlKey&&x.shiftKey&&'ijc'.includes(k))){x.preventDefault();if(x.key=='PrintScreen')navigator.clipboard?.writeText('')}});
+ document.addEventListener('keyup',x=>{if(x.key=='PrintScreen'){navigator.clipboard?.writeText('');viol('Screenshot key pressed')}});
+ document.addEventListener('visibilitychange',()=>document.hidden&&viol('Tab switched'));addEventListener('blur',()=>viol('Window lost focus'));
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!done){viol('Exited fullscreen');$('#fs').hidden=0}});
+ $('#fsb').onclick=()=>{document.documentElement.requestFullscreen();$('#fs').hidden=1};onbeforeunload=()=>done?null:'x'}
+function clock(){const t=setInterval(()=>{const s=PZ?PZREM:Math.max(0,Math.round((END-now())/1000));$('#clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(done)clearInterval(t);if(!s&&!PZ){clearInterval(t);submit()}},500)}
+// ---- camera watching: phone / extra person (AI) with motion fallback ----
+const last={};let phoneHits=0,lastAi=0;
+function snap(kind,boxes,quiet){const v=$('#pv');if(!stream||!v.videoWidth)return;const W=640,H=Math.round(640*v.videoHeight/v.videoWidth),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(v,0,0,W,H);
+ const sc=W/v.videoWidth;x.strokeStyle='#ef4444';x.lineWidth=3;(boxes||[]).forEach(b=>x.strokeRect(b[0]*sc,b[1]*sc,b[2]*sc,b[3]*sc));
+ x.lineWidth=12;x.strokeRect(0,0,W,H);x.fillStyle='#dc2626';x.fillRect(0,0,W,50);x.fillRect(0,H-26,W,26);x.fillStyle='#fff';x.font='bold 18px sans-serif';x.fillText('ALERT: '+kind.toUpperCase(),12,22);
+ x.font='15px sans-serif';x.fillText(ME.line||((ME.name||'')+' | '+(ME.roll||'')),12,42);x.font='13px sans-serif';x.fillText(new Date().toLocaleString(),12,H-9);
+ if(SAVEA)j('/api/evidence',{subId:S,kind,photo:c.toDataURL('image/jpeg',.8)}).catch(()=>{});const p=$('#pip');p.classList.remove('alert');void p.offsetWidth;p.classList.add('alert');if(!quiet)$('#warn').textContent='Camera alert: '+kind}
+function flag(kind,boxes,gap,quiet){const n=Date.now();if(last[kind]&&n-last[kind]<(gap||10000))return;last[kind]=n;snap(kind,boxes,quiet)}
+function watch(){const v=$('#pv'),cv=document.createElement('canvas');cv.width=64;cv.height=48;const cx=cv.getContext('2d',{willReadFrequently:true});
+ const t=setInterval(async()=>{if(done)return clearInterval(t);if(!v.videoWidth)return;
+  if(model){try{const p=await model.detect(v);const ph=p.filter(o=>o.class=='cell phone'&&o.score>.45);phoneHits=ph.length?phoneHits+1:0;if(phoneHits>=2){flag('Mobile phone detected',ph.map(o=>o.bbox));if(E.aiWarn!==false&&Date.now()-lastAi>20000){lastAi=Date.now();viol('Mobile phone detected')}}
+    
+    const pe=p.filter(o=>o.class=='person'&&o.score>.6);if(pe.length>1)flag('More than one person',pe.map(o=>o.bbox),15000,1)}catch(e){}}
+  else{cx.drawImage(v,0,0,64,48);const d=cx.getImageData(0,0,64,48).data;if(prevF){let s=0;for(let i=0;i<d.length;i+=4)s+=Math.abs(d[i]-prevF[i]);if(s/(d.length/4)>30)flag('Sudden movement (AI detector offline)',null,12000)}prevF=d}},1500)}
+// ---- questions ----
+function recUi(){const s=$('#pip span');s.textContent=SAVING?'LIVE VIEW - SAVING':LIVE?'LIVE VIEW':'CAMERA';s.className=''}
+function pingLoop(){if(window._pl)return;window._pl=setInterval(async()=>{if(done||!S)return;try{const r=await j('/api/ping',{subId:S,seen:MS,sc:CURSEC});NF=0;if(r.now)OFFS=r.now-Date.now();if(!ONL){setNet(true)}flush();flushV();LIVE=r.live?1:0;SAVING=r.sv?1:0;SAVEA=r.alerts?1:0;recUi();
+ if(r.paused){if(!PZ){PZ=1;$('#pz').hidden=0}PZREM=Math.round((r.rem||0)/1000)}else{if(PZ){PZ=0;$('#pz').hidden=1}if(r.endsAt)END=r.endsAt}
+ if(E){if(typeof r.max==='number')E.maxViolations=r.max;if(typeof r.aw==='boolean')E.aiWarn=r.aw}
+ if(typeof r.v==='number'&&r.v<V&&Date.now()-lastV>6000){V=r.v;$('#warn').textContent=V?(E.maxViolations>0?`Warning ${V}/${E.maxViolations}`:`Warning ${V}`):'';save()}
+ if(r.msgs&&r.msgs.length){MS=r.n;try{localStorage['ms_'+id]=MS}catch(e){}r.msgs.forEach(showMsg)}}catch(e){NF++;if(NF>=2)setNet(false)}},4000);
+ window._fl=setInterval(()=>{if(!LIVE||!stream||done||!S)return;const v=$('#pv');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=320;c.height=Math.round(320*v.videoHeight/v.videoWidth);c.getContext('2d').drawImage(v,0,0,c.width,c.height);j('/api/frame',{subId:S,photo:c.toDataURL('image/jpeg',.5)}).catch(()=>{})},2000)}
+function showMsg(m){if(m.w){viol('Warning from '+m.by+': '+m.text);return}const t=$('#mt');t.textContent=($('#mm').hidden?'':t.textContent+'\n\n')+(m.by?m.by+': ':'')+m.text;$('#mm').hidden=0}
+async function mySave(){const v=$('#pv');if(!stream||!v.videoWidth||done)return;const c=document.createElement('canvas');c.width=640;c.height=Math.round(640*v.videoHeight/v.videoWidth);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+ const r=await j('/api/mysave',{subId:S,photo:c.toDataURL('image/jpeg',.8)}).catch(()=>({}));$('#warn').textContent=r.ok?'Snapshot saved for your faculty':(r.error||'Could not save')}
+function mark(){R[CI]=!R[CI];save();setMk();paintNav()}
+function setMk(){const b=$('#mkb');if(!b)return;b.className='mkb'+(R[CI]?' on':'');b.innerHTML=R[CI]?'&#9873; Marked - click to unmark':'&#9872; Mark for review'}
+const answered=i=>{const a=A[i],q=E.questions[i];return q.type=='mcq'?typeof a=='number':!!(a&&a.code&&a.code!==(ST[a.lang]||''))};
+function paintNav(){let n=0;E.questions.forEach((q,i)=>{const an=answered(i);if(an)n++;const b=$('#n'+i);if(b)b.className=(an?'ans ':'')+(R[i]?'mk ':'')+(i==CI?'cur':'')});$('#mc').textContent=E.questions.filter((q,i)=>R[i]).length;$('#prog').style.width=(n/E.questions.length*100)+'%';paintSide()}
+function go(i){if(i<0||i>=E.questions.length)return;
+ if(E.sectionMode=='locked'&&SEC.length>1){const t=secOf(i);if(t<CURSEC){alert('That section is finished and locked. You cannot go back to it.');return}
+  if(t>CURSEC){if(t>CURSEC+1)return;if(!confirm('Finish "'+SEC[CURSEC].name+'" and move to "'+SEC[t].name+'"?\nYou will NOT be able to come back to this section.'))return;CURSEC=t;save()}}
+ CI=i;const q=E.questions[i],si=secOf(i),S0=SEC[si];LAST[si]=i;
+ if(NAVSEC!==si){NAVSEC=si;$('#nav').innerHTML=E.questions.slice(S0.from,S0.to+1).map((x,k)=>`<button id=n${S0.from+k} onclick=go(${S0.from+k})>${k+1}</button>`).join('')}
+ $('#qa').innerHTML=`<div class=qh><b>Question ${i-S0.from+1} of ${S0.to-S0.from+1}</b> <span class=hint style="color:var(--mut);font-size:12px">&middot; ${SEC.length>1?'Section '+(si+1)+' &middot; ':''}${esc(S0.name)}</span><span><button type=button id=mkb onclick=mark()></button><span class=badge>${q.marks} marks</span></span></div><pre id=qt></pre>`;$('#qt').textContent=q.text;
+ (q.tests||[]).forEach((t,k)=>{const p=document.createElement('pre');p.textContent=`Example ${k+1}\nInput:\n${t.input}Output:\n${t.output}`;$('#qa').append(p)});
+ if(q.type=='mcq'){q.options.forEach((o,k)=>{const l=document.createElement('label');l.className='o'+(A[i]===k?' sel':'');l.innerHTML=`<input type=radio name=r hidden ${A[i]===k?'checked':''}><b>${'ABCDEFGH'[k]||k+1}</b><span></span>`;l.querySelector('span').textContent=o;
+   l.onclick=()=>{A[i]=k;save();[...$('#qa').querySelectorAll('.o')].forEach((x,n)=>x.classList.toggle('sel',n==k));paintNav()};$('#qa').append(l)})}
+ else{const a=A[i]||(A[i]={lang:q.langs[0],code:ST[q.langs[0]]||''});
+  $('#qa').insertAdjacentHTML('beforeend',`<select id=lg>${q.langs.map(l=>`<option ${l==a.lang?'selected':''}>${l}</option>`).join('')}</select><textarea id=code spellcheck=false></textarea><div id=io></div>`);
+  if(q.base&&a.lang=='css')$('#qa').insertAdjacentHTML('beforeend','<details open><summary class=hint>HTML given in the question (your CSS is applied to it)</summary><pre id=bs></pre></details>'),$('#bs').textContent=q.base;
+  const c=$('#code');c.value=a.code;c.oninput=()=>{a.code=c.value;save();paintNav()};
+  c.onkeydown=e=>{if(e.key=='Tab'){e.preventDefault();c.setRangeText('    ',c.selectionStart,c.selectionEnd,'end');a.code=c.value}};
+  $('#lg').onchange=e=>{a.lang=e.target.value;a.code=c.value=ST[a.lang]||'';save();go(CI)};
+  const upd=()=>{const k=a.lang;$('#io').innerHTML=(k=='web'||k=='html'||k=='css')?'<button onclick=prev()>Preview</button><iframe id=fr sandbox="allow-scripts"></iframe>':(k=='sql'||k=='mongodb'?'':'<textarea id=inp rows=3 placeholder="Custom input (leave empty to run the sample tests)"></textarea>')+'<button onclick=runIt()>&#9654; Run</button><pre id=res></pre>'};upd()}
+ $('#bk').disabled=i==0||(E.sectionMode=='locked'&&i==S0.from);$('#nx').disabled=i==E.questions.length-1;$('#nx').innerHTML=(i==S0.to&&si<SEC.length-1)?'Next section &rarr;':'Next &rarr;';setMk();paintNav()}
+async function runIt(){const i=CI,a=A[i];$('#res').textContent='Running...';let r;try{r=await j('/api/run',{subId:S,qi:i,lang:a.lang,code:a.code,input:$('#inp')?$('#inp').value:''})}catch(e){$('#res').textContent='No connection right now, so the code cannot be run. Your code is saved on this device - keep writing; run it again when the connection returns.';return}
+ $('#res').textContent=r.results?r.results.map((t,k)=>`Sample ${k+1}: ${t.pass?'PASSED':'FAILED'}\nInput: ${t.input}\nExpected: ${t.expected}\nYour output: ${t.out}`).join('\n\n'):r.out}
+function prev(){const a=A[CI],q=E.questions[CI];$('#fr').srcdoc=a.lang=='css'?'<style>'+a.code+'</style>'+(q.base||''):a.code}
+function ask(){const left=E.questions.filter((q,i)=>!answered(i)).length,mk=E.questions.filter((q,i)=>R[i]).length;if(confirm((left?left+' question(s) not answered.\n':'')+(mk?mk+' question(s) still marked for review.\n':'')+'Submit exam? You cannot come back after submitting.'))submit()}
+async function submit(reason){if(done)return;done=1;const body={subId:S,answers:A,reason:reason||''};let r;try{r=await j('/api/submit',body)}catch(e){try{localStorage['sub_'+id]=JSON.stringify(body)}catch(x){}pendingScreen();retrySubmit(body);return}fin(r,reason)}
+</script>
+<script>
+(function(){const p=document.querySelector('#pip');let d=null;
+const apply=(x,y)=>{const w=p.offsetWidth,h=p.offsetHeight;x=Math.min(Math.max(0,x),innerWidth-w);y=Math.min(Math.max(0,y),innerHeight-h);p.style.left=x+'px';p.style.top=y+'px';p.style.right='auto'};
+p.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=p.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top};try{p.setPointerCapture(e.pointerId)}catch(x){}p.style.cursor='grabbing';e.preventDefault()});
+p.addEventListener('pointermove',e=>{if(d)apply(e.clientX-d.dx,e.clientY-d.dy)});
+const end=()=>{if(!d)return;d=null;p.style.cursor='';try{localStorage.pip_pos=JSON.stringify({x:parseInt(p.style.left),y:parseInt(p.style.top)})}catch(e){}};p.addEventListener('pointerup',end);p.addEventListener('pointercancel',end);
+let sp=null;try{sp=JSON.parse(localStorage.pip_pos||'null')}catch(e){}
+if(sp)new MutationObserver(()=>{if(!p.hidden)apply(sp.x,sp.y)}).observe(p,{attributes:true,attributeFilter:['hidden']});
+addEventListener('resize',()=>{if(p.style.left)apply(parseInt(p.style.left),parseInt(p.style.top))})})();
+</script>

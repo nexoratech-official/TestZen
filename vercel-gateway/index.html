@@ -1,0 +1,18 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>TestZen</title>
+<style>body{font-family:system-ui,sans-serif;background:#f3f4f8;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.c{background:#fff;border-radius:16px;padding:28px;max-width:440px;width:92%;box-shadow:0 6px 24px #0002;text-align:center}
+h1{margin:0 0 6px;color:#3730a3}p{color:#555}a.b{display:block;margin:12px 0;padding:14px;border-radius:10px;background:#4f46e5;color:#fff;text-decoration:none;font-weight:600}
+a.b.o{background:#0f766e}a.b.off{background:#bbb;pointer-events:none}small{color:#777}</style></head><body><div class=c>
+<h1>TestZen</h1><p id=sub>Online exam</p><div id=btns></div>
+<small>College Wi-Fi: the exam opens from the college server. Other network: opens the public server (only if your college has enabled it).<br>On the college link, tap <b>Advanced &rarr; Proceed</b> if the browser shows a security warning (needed for the camera).</small></div>
+<script src=config.js></script><script>
+const C=window.TESTZEN||{},path=location.pathname+location.search+location.hash,rest=path==='/'?'':path;
+const camp=(C.CAMPUS_URL||'').replace(/\/+$/,''),pub=(C.PUBLIC_URL||'').replace(/\/+$/,'');
+const go=u=>location.replace(u+rest);
+const q=new URLSearchParams(location.search).get('go');
+if(q==='campus'&&camp)go(camp);else if(q==='public'&&pub)go(pub);
+else{$=(id)=>document.getElementById(id);
+$('btns').innerHTML=(camp?`<a class=b href="${camp+rest}" onclick="localStorage.tz_net='campus'">I am on college Wi-Fi / LAN</a>`:'')+
+ `<a class="b o ${pub?'':'off'}" ${pub?`href="${pub+rest}" onclick="localStorage.tz_net='public'"`:''}>I am on another network (internet)${pub?'':' - not enabled'}</a>`;
+$('sub').textContent=rest.startsWith('/e/')?'Choose how you are connected to open your exam':'Choose how you are connected'}
+</script></body></html>

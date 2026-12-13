@@ -1,0 +1,13 @@
+1. Which tag creates a hyperlink in HTML? (1 marks)
+A) <link>
+B) <a>
+C) <href>
+D) <p>
+Answer: B
+
+2. Which of these is a CSS property?
+A) margin
+B) div
+C) span
+D) html
+Answer: A

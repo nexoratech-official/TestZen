@@ -1,0 +1,16 @@
+{
+  "name": "testzen",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "sql.js": "^1.10.3",
+    "mingo": "^6.4.15",
+    "mammoth": "^1.8.0",
+    "pdf-parse": "1.1.1",
+    "selfsigned": "2.4.1"
+  },
+  "description": "TestZen - AI-Powered Online Examination & Proctoring"
+}

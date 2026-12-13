@@ -1,0 +1,112 @@
+[
+ {
+  "text": "Capital of India?",
+  "options": [
+   "Mumbai",
+   "New Delhi",
+   "Kolkata",
+   "Chennai"
+  ],
+  "answer": 2,
+  "marks": 1
+ },
+ {
+  "text": "2 + 2 = ?",
+  "options": [
+   "3",
+   "4",
+   "5",
+   "22"
+  ],
+  "answer": 2,
+  "marks": 1
+ },
+ {
+  "text": "Which is a programming language?",
+  "options": [
+   "HTML",
+   "Python",
+   "CSS",
+   "HTTP"
+  ],
+  "answer": 2,
+  "marks": 1
+ },
+ {
+  "text": "Largest planet?",
+  "options": [
+   "Earth",
+   "Mars",
+   "Jupiter",
+   "Venus"
+  ],
+  "answer": 3,
+  "marks": 1
+ },
+ {
+  "text": "Which is a database?",
+  "options": [
+   "MySQL",
+   "Chrome",
+   "Linux",
+   "Excel Chart"
+  ],
+  "answer": 1,
+  "marks": 1
+ },
+ {
+  "text": "Binary of 5?",
+  "options": [
+   "100",
+   "101",
+   "110",
+   "111"
+  ],
+  "answer": 2,
+  "marks": 1
+ },
+ {
+  "text": "HTTP stands for?",
+  "options": [
+   "HyperText Transfer Protocol",
+   "High Transfer Text Protocol",
+   "Hyper Tool Transfer Path",
+   "None"
+  ],
+  "answer": 1,
+  "marks": 1
+ },
+ {
+  "text": "Which is not an OS?",
+  "options": [
+   "Windows",
+   "Android",
+   "Oracle",
+   "Linux"
+  ],
+  "answer": 3,
+  "marks": 1
+ },
+ {
+  "text": "Time complexity of binary search?",
+  "options": [
+   "O(n)",
+   "O(log n)",
+   "O(n^2)",
+   "O(1)"
+  ],
+  "answer": 2,
+  "marks": 1
+ },
+ {
+  "text": "Which keyword defines a function in Python?",
+  "options": [
+   "func",
+   "define",
+   "def",
+   "function"
+  ],
+  "answer": 3,
+  "marks": 1
+ }
+]

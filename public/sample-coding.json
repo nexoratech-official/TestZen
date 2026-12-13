@@ -1,0 +1,139 @@
+[
+ {
+  "type": "code",
+  "kind": "program",
+  "text": "Sum of two numbers\n\nRead two integers a and b from one line and print their sum.\n\nConstraints: -1000000 <= a, b <= 1000000",
+  "marks": 10,
+  "grading": "partial",
+  "langs": [
+   "python",
+   "cpp",
+   "c",
+   "java",
+   "javascript"
+  ],
+  "tests": [
+   {
+    "input": "3 4",
+    "output": "7"
+   },
+   {
+    "input": "-5 2",
+    "output": "-3"
+   },
+   {
+    "input": "1000000 1000000",
+    "output": "2000000",
+    "hidden": true
+   },
+   {
+    "input": "0 0",
+    "output": "0",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "type": "code",
+  "kind": "program",
+  "text": "Even or Odd\n\nRead one integer n. Print Even if n is even, otherwise print Odd.",
+  "marks": 10,
+  "grading": "all",
+  "langs": [
+   "python",
+   "cpp",
+   "c",
+   "java"
+  ],
+  "tests": [
+   {
+    "input": "10",
+    "output": "Even"
+   },
+   {
+    "input": "7",
+    "output": "Odd"
+   },
+   {
+    "input": "0",
+    "output": "Even",
+    "hidden": true
+   },
+   {
+    "input": "-3",
+    "output": "Odd",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "type": "code",
+  "kind": "program",
+  "text": "Reverse a string\n\nRead one word and print it reversed.",
+  "marks": 10,
+  "grading": "partial",
+  "langs": [
+   "python",
+   "javascript",
+   "ruby"
+  ],
+  "tests": [
+   {
+    "input": "hello",
+    "output": "olleh"
+   },
+   {
+    "input": "abc",
+    "output": "cba",
+    "hidden": true
+   },
+   {
+    "input": "a",
+    "output": "a",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "type": "code",
+  "kind": "sql",
+  "text": "SQL: From the table students(id, name, marks), show the names of students who scored more than 60, ordered by name.",
+  "marks": 10,
+  "setup": "CREATE TABLE students(id INTEGER, name TEXT, marks INTEGER); INSERT INTO students VALUES (1,'Ravi',72),(2,'Anil',55),(3,'Sita',91),(4,'Mohan',60);",
+  "answer": "SELECT name FROM students WHERE marks > 60 ORDER BY name;"
+ },
+ {
+  "type": "code",
+  "kind": "mongodb",
+  "text": "MongoDB: In the collection students find all documents where age is greater than 18.",
+  "marks": 10,
+  "setup": {
+   "students": [
+    {
+     "name": "Ravi",
+     "age": 20
+    },
+    {
+     "name": "Anil",
+     "age": 17
+    },
+    {
+     "name": "Sita",
+     "age": 22
+    }
+   ]
+  },
+  "answer": "db.students.find({ age: { $gt: 18 } })"
+ },
+ {
+  "type": "code",
+  "kind": "web",
+  "text": "HTML/CSS: Create a page with an <h1> heading and a button. The heading text color must be red.",
+  "marks": 10,
+  "required": [
+   "<h1",
+   "<button",
+   "color: red"
+  ]
+ }
+]

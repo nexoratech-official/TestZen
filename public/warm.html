@@ -1,0 +1,10 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Cache AI files</title>
+<style>body{font-family:system-ui,sans-serif;background:#f1f5f9;margin:0;display:grid;place-items:center;min-height:100vh}.c{background:#fff;border-radius:16px;padding:28px;max-width:460px;width:92%;box-shadow:0 6px 24px #0002;text-align:center}h2{margin:0 0 8px;color:#3730a3}#m{font-size:15px;color:#334155}.ok{color:#166534;font-weight:700}.bad{color:#b91c1c;font-weight:700}</style></head><body><div class=c>
+<h2>Cache AI camera files</h2><p id=m>Downloading through this PC... (uses the internet once)</p><p><a href="/launcher">&larr; Back to launcher</a></p></div>
+<script>
+const _of=window.fetch;window.fetch=(u,o)=>{try{const t=typeof u==='string'?u:u.url,m=t.match(/^https:\/\/(storage\.googleapis\.com|tfhub\.dev|www\.kaggle\.com|storage\.cloud\.google\.com)\/(.*)$/);if(m)return _of('/cdn/'+m[1]+'/'+m[2],o)}catch(e){}return _of(u,o)};
+const add=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Could not download '+u.split('/').pop()+' - is this PC connected to the internet?'));document.head.append(s)});
+const m=document.getElementById('m');
+add('/cdn/cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0').then(()=>{m.textContent='Downloading the object-detection model...';return add('/cdn/cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3')}).then(()=>cocoSsd.load({base:'lite_mobilenet_v2'}))
+.then(()=>{m.innerHTML='<span class=ok>&#10003; Done.</span> The AI camera files are now stored on this PC. Students will get them from the college network - no internet needed.'}).catch(e=>{m.innerHTML='<span class=bad>Could not cache the files.</span><br>'+e.message+'<br>Connect this PC to the internet once and try again.'});
+</script></body></html>

@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>TestZen - Online Exam</title>
+<style>
+:root{--pri:#4f46e5;--pri2:#7c3aed;--ink:#1e293b;--mut:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);min-height:100vh;background:linear-gradient(135deg,#eef2ff,#f5f3ff)}
+#splash{position:fixed;inset:0;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:10;transition:opacity .5s}
+#splash.out{opacity:0;pointer-events:none}#splash svg{width:112px;height:112px;animation:pop .9s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 12px 30px #0006)}
+#splash .bn{font-size:46px;font-weight:800;letter-spacing:.5px;margin-top:18px;animation:up .7s .3s both}#splash .bt{font-size:15px;opacity:.92;margin-top:6px;animation:up .7s .5s both;padding:0 18px}#splash .by{margin-top:16px;font-size:14px;opacity:.85;animation:up .7s .7s both}
+@keyframes pop{from{transform:scale(.3) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}@keyframes up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.wrap{max-width:460px;margin:9vh auto;padding:0 14px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:16px}.bn2{font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}.bt2{font-size:12.5px;color:var(--mut);font-weight:600}
+.card{background:#fff;border-radius:18px;box-shadow:0 10px 30px #1e293b14;padding:24px}h2{margin:0 0 6px}p{color:var(--mut);font-size:14px;line-height:1.5;margin:0 0 14px}
+input{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:2px solid var(--line);border-radius:12px;outline:none}input:focus{border-color:var(--pri);box-shadow:0 0 0 3px #4f46e533}
+button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font-weight:700;font-size:16px;cursor:pointer}button:disabled{opacity:.5}
+#msg{color:#b91c1c;margin:10px 0 0;font-size:14px;min-height:20px}.foot{text-align:center;color:var(--mut);font-size:12px;margin-top:18px;line-height:1.6}.foot b{color:#4338ca}
+</style>
+<div id=splash><svg viewBox="0 0 48 48"><defs><linearGradient id=lg x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="#fff"/><stop offset=1 stop-color="#e0e7ff"/></linearGradient></defs><rect width=48 height=48 rx=12 fill="url(#lg)"/><path d="M14 15h20L14 33h20" fill=none stroke="#4f46e5" stroke-width=4.5 stroke-linecap=round stroke-linejoin=round /></svg>
+<div class=bn>TestZen</div><div class=bt>AI-Powered Online Examination &amp; Proctoring</div></div>
+<div class=wrap id=join hidden><div class=brand><svg width=46 height=46 viewBox="0 0 48 48"><defs><linearGradient id=lg2 x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="#4f46e5"/><stop offset=1 stop-color="#7c3aed"/></linearGradient></defs><rect width=48 height=48 rx=12 fill="url(#lg2)"/><path d="M14 15h20L14 33h20" fill=none stroke="#fff" stroke-width=4.5 stroke-linecap=round stroke-linejoin=round /></svg><div><div class=bn2>TestZen</div><div class=bt2>AI-Powered Online Examination &amp; Proctoring</div></div></div>
+<div class=card><h2>Join your exam</h2><p>Paste the <b>exam link</b> or type the <b>exam code</b> your faculty gave you. Next you fill your details and start the exam in full screen.</p>
+<input id=x placeholder="Exam link or exam code" autocomplete=off autocapitalize=characters spellcheck=false onkeydown="if(event.key==='Enter')go()"><button id=b onclick=go()>Join exam</button><div id=msg></div></div>
+<div class=foot><b>TestZen</b> &middot; Smarter Tests. Secure Exams. Better Results.</div></div>
+<script>
+const $=s=>document.querySelector(s),pre=new URLSearchParams(location.search).get('x');
+setTimeout(()=>{$('#splash').classList.add('out');$('#join').hidden=0;setTimeout(()=>$('#splash').remove(),600);if(pre){$('#x').value=pre;go()}else $('#x').focus()},1900);
+async function go(){let v=$('#x').value.trim(),m=$('#msg');m.textContent='';if(!v)return m.textContent='Paste the exam link or enter the exam code';
+ if(/^https?:\/\//i.test(v)){const k=v.match(/\/e\/([A-Za-z0-9]+)/);if(!k)return m.textContent='This link is not an exam link. Paste the exam link or the exam code.';
+  try{const u=new URL(v);if(u.origin!==location.origin){location.href=u.origin+'/?x='+k[1];return}}catch(e){}v=k[1]}
+ $('#b').disabled=1;try{const r=await (await fetch('/api/resolve?c='+encodeURIComponent(v))).json();if(r.error){m.textContent=r.error;$('#b').disabled=0;return}location.href='/e/'+r.id}catch(e){m.textContent='Cannot reach the exam server. Check your Wi-Fi.';$('#b').disabled=0}}
+</script>

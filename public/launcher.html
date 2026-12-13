@@ -1,0 +1,62 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>TestZen Launcher</title>
+<style>
+:root{--pri:#4f46e5;--line:#e2e8f0;--mut:#64748b;--ok:#16a34a;--bad:#dc2626}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif;background:#f1f5f9;color:#0f172a}
+header{background:linear-gradient(120deg,#4f46e5,#7c3aed);color:#fff;padding:22px 20px}header .in{max-width:1080px;margin:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:12px;background:#fff;color:#4f46e5;display:grid;place-items:center;font-weight:800;font-size:26px}
+header h1{margin:0;font-size:24px}header p{margin:2px 0 0;opacity:.9;font-size:14px}.sp{flex:1}
+.st{background:#ffffff26;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600}
+main{max-width:1080px;margin:auto;padding:18px 16px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 4px 14px #1e293b0d}
+.card h2{margin:0 0 4px;font-size:19px}.card .sub{color:var(--mut);font-size:13.5px;margin:0 0 14px;min-height:38px}
+.ico{font-size:30px;margin-bottom:6px}
+button,.btn{display:inline-block;border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:14px;cursor:pointer;background:var(--pri);color:#fff;text-decoration:none;margin:3px 4px 3px 0}
+.btn.g,button.g{background:#e2e8f0;color:#1e293b}.btn.big{display:block;text-align:center;padding:14px;font-size:15px;margin:0 0 10px}
+.lnk{display:flex;gap:6px;margin:8px 0}.lnk input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:13px;background:#f8fafc}
+.lnk button{margin:0;padding:8px 12px}
+.chips span{display:inline-block;border-radius:20px;padding:4px 12px;font-size:12.5px;font-weight:600;margin:3px 4px 3px 0}
+.okc{background:#dcfce7;color:#166534}.nc{background:#fee2e2;color:#991b1b}.hint{color:var(--mut);font-size:12.5px}
+h3{margin:22px 0 8px;font-size:16px}.wide{margin-top:16px}ul{margin:6px 0 0;padding-left:20px;color:#334155;font-size:14px;line-height:1.7}
+</style></head><body>
+<header><div class=in><div class=logo>Z</div><div><h1>TestZen Launcher</h1><p>AI-Powered Online Examination &amp; Proctoring</p></div><div class=sp></div><div class=st id=stat>Checking server...</div></div></header>
+<main>
+<div class=grid>
+ <div class=card><div class=ico>&#128737;&#65039;</div><h2>Admin</h2><p class=sub>Create exams, manage faculty, assign monitors, see results. Works on the server PC only.</p>
+  <a class="btn big" id=ad href="/admin.html">Open Admin dashboard</a><div class=hint id=adh></div></div>
+ <div class=card><div class=ico>&#128105;&#8205;&#127979;</div><h2>Faculty</h2><p class=sub>Create exams, watch students live, pause / message students and view marks.</p>
+  <a class="btn big" id=fa href="/faculty">Open Faculty login</a>
+  <div class=lnk><input id=fl readonly onclick=this.select()><button class=g onclick="cp('fl')">Copy</button></div>
+  <div class=hint>Give faculty a ready-made launcher (the server address is already inside):</div>
+  <a class="btn g" href="/dl/TestZen-Faculty.bat">Windows (.bat)</a><a class="btn g" href="/dl/TestZen-Faculty.command">Mac / Linux</a></div>
+ <div class=card><div class=ico>&#127891;</div><h2>Student</h2><p class=sub>Students open this link (or the launcher), enter the exam code and start. Full screen, camera ready.</p>
+  <a class="btn big" id=su href="/">Open Student page</a>
+  <div class=lnk><input id=sl readonly onclick=this.select()><button class=g onclick="cp('sl')">Copy</button></div>
+  <div class=hint>Give students a ready-made launcher:</div>
+  <a class="btn g" href="/dl/TestZen-Student.bat">Windows (.bat)</a><a class="btn g" href="/dl/TestZen-Student.command">Mac / Linux</a></div>
+</div>
+<div class="grid wide">
+ <div class=card><h2>Coding languages on this PC</h2><p class=sub>Students pick the language in each coding question.</p><div class=chips id=langs></div><p class=hint id=langh></p><button class=g onclick="chk()">Check again</button></div>
+ <div class=card><h2>Low internet &amp; disconnects</h2><p class=sub>TestZen runs on the college network, so exams do not need the internet.</p>
+  <ul><li>AI camera files: <b id=ai>...</b></li><li>Pages and data are compressed to use less data.</li><li>Students' answers are saved on their own device, then synced; a short disconnect or a page refresh loses nothing.</li><li>If the connection drops at the end, the exam is submitted automatically when it returns.</li></ul>
+  <div style="margin-top:10px"><a class="btn g" href="/warm" target=_blank>Cache AI files now (uses internet once)</a></div></div>
+ <div class=card><h2>Who can open the exams</h2><p class=sub id=modeh></p><div class=chips id=mode></div><div id=addr class=hint></div><p class=hint>Change this in the Admin dashboard &rarr; "Who can open the exams?".</p></div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);let D={};
+function cp(id){const e=$('#'+id);e.select();navigator.clipboard?navigator.clipboard.writeText(e.value):document.execCommand('copy')}
+function origin(){const h=D.ips&&D.ips[0]||location.hostname;return D.httpsPort?'https://'+h+':'+D.httpsPort:'http://'+h+':'+D.port}
+const N={python:'Python',java:'Java',c:'C',cpp:'C++',javascript:'JavaScript',sql:'SQL',mongodb:'MongoDB',html:'HTML',css:'CSS'};
+async function load(r){D=await (await fetch('/api/launcher')).json();const o=origin(),pub=D.access=='public'&&D.publicUrl;
+ $('#stat').textContent='\u25CF Server running';$('#fl').value=(pub?D.publicUrl:o)+'/faculty';$('#sl').value=pub?D.publicUrl:o;
+ $('#ad').style.display=D.local?'':'none';$('#adh').textContent=D.local?'':'Open this launcher on the server PC to use Admin.';
+ $('#langs').innerHTML=Object.keys(N).map(k=>`<span class="${D.ready[k]===false?'nc':'okc'}">${D.ready[k]===false?'\u2717':'\u2713'} ${N[k]}</span>`).join('');
+ const bad=['python','java','c','cpp'].filter(k=>D.ready[k]===false);$('#langh').innerHTML=bad.length?'Not installed: <b>'+bad.map(k=>N[k]).join(', ')+'</b>. Run <b>SETUP-compilers.bat</b> once (needs internet), restart TestZen, then press Check again.':'All languages are ready.';
+ $('#ai').textContent=D.aiFiles?'\u2713 cached on this PC ('+D.aiFiles+' files) - students download them from the college network, not the internet':'not cached yet (students\' camera AI will download them once through this PC)';
+ $('#mode').innerHTML=D.access=='public'?'<span class=nc style="background:#fef3c7;color:#92400e">PUBLIC - any network</span>':'<span class=okc>COLLEGE NETWORK ONLY</span>';
+ $('#modeh').textContent=D.access=='public'?'Students on any network can open the exams.':'Only students on the same Wi-Fi / LAN can open the exams.';
+ $('#addr').innerHTML='Addresses: '+(D.ips.length?D.ips.map(i=>(D.httpsPort?'https://'+i+':'+D.httpsPort:'http://'+i+':'+D.port)).join(' &nbsp; '):'none found')+(pub?'<br>Public: '+D.publicUrl:'')}
+async function chk(){await fetch('/api/system?refresh=1');load()}
+load().catch(()=>{$('#stat').textContent='\u25CF Server not reachable'});
+</script></body></html>

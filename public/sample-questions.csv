@@ -1,0 +1,3 @@
+question,optionA,optionB,optionC,optionD,answer,marks
+"Which tag creates a hyperlink in HTML?",<link>,<a>,<href>,<p>,B,1
+"Which of these is a CSS property?",margin,div,span,html,A,2
